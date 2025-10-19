@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Text to Speech - Open Source</title>
+  </head>
+  <body style="font-family: sans-serif;">
+    <h2>🗣️ Multilingual Text to Speech (Self-Deployed)</h2>
+
+    <textarea id="text" rows="5" cols="60" placeholder="Type text (Hindi/English)..."></textarea><br><br>
+    <button id="speakBtn">Speak</button>
+    <br><br>
+    <audio id="player" controls></audio>
+
+    <script>
+      document.getElementById('speakBtn').addEventListener('click', async () => {
+        const text = document.getElementById('text').value.trim();
+        if (!text) {
+          alert("Please type some text!");
+          return;
+        }
+
+        const res = await fetch('/speak', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ text })
+        });
+
+        if (!res.ok) {
+          alert("Error generating speech!");
+          return;
+        }
+
+        const blob = await res.blob();
+        const audioUrl = URL.createObjectURL(blob);
+        const player = document.getElementById('player');
+        player.src = audioUrl;
+        player.play();
+      });
+    </script>
+  </body>
+</html>
